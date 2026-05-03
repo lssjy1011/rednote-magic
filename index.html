@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이비서의 레드노트 매직 ✨</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ff2442">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/8013/8013444.png">
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff2442;
+            --bg-gradient: linear-gradient(135deg, #fff5f6 0%, #ffe0e3 100%);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-color: #333;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
+
+        body {
+            background: var(--bg-gradient); color: var(--text-color);
+            min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+            padding: 20px; position: relative;
+        }
+
+        .app-container { width: 100%; max-width: 500px; }
+
+        header { text-align: center; margin-bottom: 30px; position: relative; }
+        header h1 { color: var(--primary-color); font-weight: 800; font-size: 1.8rem; margin-bottom: 5px; }
+        header p { color: #666; font-size: 0.9rem; margin-bottom: 15px;}
+        
+        .header-buttons { display: flex; justify-content: center; gap: 10px; }
+        .header-buttons button { width: auto; padding: 8px 16px; font-size: 0.8rem; margin: 0; border-radius: 20px;}
+
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            padding: 25px; margin-bottom: 20px; box-shadow: 0 10px 40px rgba(255, 36, 66, 0.1);
+        }
+
+        .step-section { display: none; }
+        .step-section.active { display: block; animation: fadeIn 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { font-size: 1.2rem; margin-bottom: 12px; color: #222; display: flex; align-items: center; gap: 8px; }
+        .status-badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; background: #eee; font-weight: normal; }
+        .status-badge.ready { background: #e1f5fe; color: #0288d1; }
+
+        p.guide { font-size: 0.85rem; color: #666; margin-bottom: 15px; line-height: 1.5; }
+
+        input, textarea {
+            width: 100%; padding: 16px; border: 1px solid #eee; border-radius: 14px;
+            font-size: 1rem; margin-bottom: 15px; background: rgba(255,255,255,0.95); transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(255, 36, 66, 0.15); }
+        textarea { min-height: 160px; line-height: 1.6; }
+        .small-textarea { min-height: 120px; font-size: 0.9rem; margin-bottom: 20px; } /* For split view */
+
+        button {
+            width: 100%; padding: 16px; border: none; border-radius: 14px;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); margin-bottom: 12px;
+        }
+        button:active { transform: scale(0.96); }
+
+        .primary-btn { background: var(--primary-color); color: white; box-shadow: 0 6px 20px rgba(255, 36, 66, 0.3); }
+        .primary-btn:hover { background: #e61e38; transform: translateY(-2px); }
+
+        .secondary-btn { background: #fff; color: #555; border: 1px solid #eee; }
+        .secondary-btn:hover { background: #f9f9f9; }
+
+        .loader { display: none; text-align: center; color: var(--primary-color); font-weight: 600; margin-top: 15px; }
+        .model-info { font-size: 0.75rem; color: #888; text-align: center; margin-top: -5px; margin-bottom: 15px; }
+
+        /* History Modal */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
+        .modal-content {
+            background: white; border-radius: 20px; width: 100%; max-width: 500px;
+            max-height: 80vh; overflow-y: auto; padding: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; color: #999; cursor: pointer; width: auto; padding: 0; margin: 0; box-shadow: none; }
+        .history-item {
+            padding: 15px; border: 1px solid #eee; border-radius: 12px; margin-bottom: 10px;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .history-item:hover { background: #fdfbfb; border-color: #fca5a5; }
+        .history-date { font-size: 0.8rem; color: #999; margin-bottom: 5px; }
+        .history-preview { font-size: 0.9rem; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>🇨🇳 레드노트 매직 ✨</h1>
+            <p>이비서가 폰에서도 완벽하게 도와드릴게요!</p>
+            <div class="header-buttons">
+                <button id="settingsBtn" class="secondary-btn">⚙️ 설정</button>
+                <button id="historyBtn" class="secondary-btn">🕒 히스토리</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- API Key & Model Detection Section -->
+            <section class="api-section glass-panel" id="apiSection">
+                <h2>🔑 인공지능 출입증 세팅</h2>
+                <p class="guide">Gemini API 키를 넣고 '탐지하기'를 눌러주세요.</p>
+                <input type="password" id="apiKeyInput" placeholder="API 키를 입력하세요">
+                <button id="detectModelsBtn" class="primary-btn">🔍 사용 가능한 모델 탐지하기</button>
+                <div class="model-info" id="detectedModelName">탐지된 모델 없음</div>
+            </section>
+
+            <!-- Step 1: Input -->
+            <section class="step-section glass-panel active" id="step1">
+                <h2>📝 Step 1: 소스 입력 <span class="status-badge" id="modelBadge">대기 중</span></h2>
+                <p class="guide">생각나는 키워드나 짧은 메모를 마구 적어주세요!</p>
+                <textarea id="sourceInput" placeholder="예: 거북목 원인, 스마트폰, 스트레칭 방법..."></textarea>
+                <button id="generateDraftBtn" class="primary-btn">🤖 AI 한국어 초안 작성</button>
+                <div class="loader" id="loader1">이비서가 열심히 글을 짓고 있어요... ✍️</div>
+            </section>
+
+            <!-- Step 2: Edit Draft -->
+            <section class="step-section glass-panel" id="step2">
+                <h2>✍️ Step 2: 초안 확인 및 수정</h2>
+                <p class="guide">원장님의 전문 지식을 더해 글을 완성해 보세요!</p>
+                <textarea id="draftInput"></textarea>
+                <button id="translateBtn" class="primary-btn">🇨🇳 샤오홍슈 버전 + 🎨 이미지 프롬프트 만들기!</button>
+                <div class="loader" id="loader2">중국어 번역과 이미지 아이디어를 짜는 중... ✨</div>
+            </section>
+
+            <!-- Step 3: Result -->
+            <section class="step-section glass-panel" id="step3">
+                <h2>🎉 Step 3: 완성된 포스팅 & 이미지 프롬프트</h2>
+                <p class="guide">한국어 원본과 샤오홍슈 버전(중국어)입니다.</p>
+                
+                <h3 style="font-size: 0.95rem; margin-bottom: 8px; color: #555;">🇰🇷 한국어 원본</h3>
+                <textarea id="finalKoreanOutput" class="small-textarea" readonly></textarea>
+                
+                <h3 style="font-size: 0.95rem; margin-bottom: 8px; color: #ff2442;">🇨🇳 샤오홍슈 버전</h3>
+                <textarea id="resultOutput" class="small-textarea" readonly></textarea>
+                
+                <h3 style="font-size: 0.95rem; margin-bottom: 8px; color: #0288d1;">🎨 맞춤형 이미지 프롬프트 (그림 생성용)</h3>
+                <textarea id="imagePromptOutput" class="small-textarea" readonly placeholder="여기에 이미지 생성용 프롬프트가 표시됩니다."></textarea>
+
+                <button id="copyBtn" class="primary-btn">📋 샤오홍슈 버전 복사하기</button>
+                <button id="resetBtn" class="secondary-btn">새로운 포스팅 작성하기</button>
+            </section>
+        </main>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🕒 이전 작성 기록</h2>
+                <button class="close-btn" id="closeHistoryBtn">&times;</button>
+            </div>
+            <div id="historyListContainer">
+                <p style="text-align:center; color:#999;">저장된 기록이 없습니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            apiKey: localStorage.getItem('geminiApiKey_V2') || '',
+            selectedModel: localStorage.getItem('selectedModel_V2') || '',
+            history: JSON.parse(localStorage.getItem('rednoteHistory') || '[]')
+        };
+
+        const elements = {
+            apiKeyInput: document.getElementById('apiKeyInput'),
+            detectBtn: document.getElementById('detectModelsBtn'),
+            modelNameDisplay: document.getElementById('detectedModelName'),
+            apiSection: document.getElementById('apiSection'),
+            settingsBtn: document.getElementById('settingsBtn'),
+            historyBtn: document.getElementById('historyBtn'),
+            modelBadge: document.getElementById('modelBadge'),
+            
+            steps: [document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3')],
+            sourceInput: document.getElementById('sourceInput'),
+            generateDraftBtn: document.getElementById('generateDraftBtn'),
+            draftInput: document.getElementById('draftInput'),
+            translateBtn: document.getElementById('translateBtn'),
+            
+            finalKoreanOutput: document.getElementById('finalKoreanOutput'),
+            resultOutput: document.getElementById('resultOutput'),
+            imagePromptOutput: document.getElementById('imagePromptOutput'),
+            
+            loaders: [document.getElementById('loader1'), document.getElementById('loader2')],
+            
+            historyModal: document.getElementById('historyModal'),
+            closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+            historyListContainer: document.getElementById('historyListContainer')
+        };
+
+        // Initialize UI
+        if (state.apiKey && state.selectedModel) {
+            elements.apiSection.style.display = 'none';
+            elements.modelNameDisplay.textContent = `활성 모델: ${state.selectedModel}`;
+            elements.modelBadge.textContent = state.selectedModel;
+            elements.modelBadge.classList.add('ready');
+        }
+
+        elements.settingsBtn.onclick = () => {
+            elements.apiSection.style.display = elements.apiSection.style.display === 'none' ? 'block' : 'none';
+        };
+
+        // Model Detection Logic
+        elements.detectBtn.onclick = async () => {
+            const key = elements.apiKeyInput.value.trim();
+            if (!key) return alert('API 키를 입력해주세요!');
+
+            elements.detectBtn.textContent = '모델 탐지 중...';
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+                const data = await res.json();
+                
+                if (data.error) throw new Error(data.error.message);
+
+                const models = data.models
+                    .filter(m => m.supportedGenerationMethods.includes('generateContent'))
+                    .map(m => m.name.replace('models/', ''));
+
+                if (models.length === 0) throw new Error('사용 가능한 모델이 없습니다.');
+
+                const priority = ['gemini-1.5-flash-latest', 'gemini-1.5-flash', 'gemini-1.5-pro-latest', 'gemini-1.5-pro', 'gemini-pro'];
+                let chosen = models[0];
+                for (const p of priority) {
+                    if (models.includes(p)) { chosen = p; break; }
+                }
+
+                state.apiKey = key;
+                state.selectedModel = chosen;
+                localStorage.setItem('geminiApiKey_V2', key);
+                localStorage.setItem('selectedModel_V2', chosen);
+
+                elements.modelNameDisplay.textContent = `탐지 성공: ${chosen}`;
+                elements.modelBadge.textContent = chosen;
+                elements.modelBadge.classList.add('ready');
+                alert(`성공! ${chosen} 모델로 세팅되었습니다. ✨`);
+                elements.apiSection.style.display = 'none';
+            } catch (err) {
+                alert('탐지 실패: ' + err.message);
+            } finally {
+                elements.detectBtn.textContent = '🔍 사용 가능한 모델 탐지하기';
+            }
+        };
+
+        // API Call Wrapper
+        async function callGemini(promptText) {
+            if (!state.apiKey || !state.selectedModel) {
+                alert('API 키 세팅을 먼저 완료해주세요!');
+                elements.apiSection.style.display = 'block';
+                throw new Error('API Key Missing');
+            }
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.selectedModel}:generateContent?key=${state.apiKey}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+            });
+
+            const data = await res.json();
+            if (data.error) throw new Error(data.error.message);
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        // Step 1: Draft
+        elements.generateDraftBtn.onclick = async () => {
+            const source = elements.sourceInput.value.trim();
+            if (!source) return alert('소스를 입력해주세요!');
+
+            elements.generateDraftBtn.style.display = 'none';
+            elements.loaders[0].style.display = 'block';
+
+            try {
+                const prompt = `당신은 정형외과 전문의의 블로그 작성을 돕는 인공지능 비서입니다. \n제공된 키워드와 소스들을 바탕으로 대중들이 읽기 쉽고 전문성이 느껴지는 '한국어 블로그 글 초안'을 작성해 주세요. \n말투는 친절하고 부드러운 존댓말(~해요, ~습니다)을 사용하세요.\n\n[소스]\n${source}`;
+                const draft = await callGemini(prompt);
+                elements.draftInput.value = draft;
+                elements.steps[0].classList.remove('active');
+                elements.steps[1].classList.add('active');
+            } catch (err) {
+                if(err.message !== 'API Key Missing') alert('오류 발생: ' + err.message);
+            } finally {
+                elements.generateDraftBtn.style.display = 'block';
+                elements.loaders[0].style.display = 'none';
+            }
+        };
+
+        // Step 2: Translate & Image Prompts (Parallel!)
+        elements.translateBtn.onclick = async () => {
+            const draft = elements.draftInput.value.trim();
+            if (!draft) return alert('수정된 내용이 없습니다!');
+
+            elements.translateBtn.style.display = 'none';
+            elements.loaders[1].style.display = 'block';
+
+            try {
+                const textPrompt = `당신은 샤오홍슈(小红书) 전문 마케터이자 중국어 번역가입니다.\n다음 한국어 원고를 샤오홍슈 감성에 맞춰 번역 및 포매팅하세요.\n\n[규칙]\n1. 제목은 첫 줄에 매력적으로 작성\n2. 풍부한 이모지 사용\n3. 젊고 발랄한 중국어 구어체 사용\n4. 마지막에 중국어 해시태그 5개 이상\n\n[원고]\n${draft}`;
+                
+                const imagePrompt = `당신은 정형외과/의학 콘텐츠용 고품질 이미지를 기획하는 디자인 디렉터입니다.\n다음 블로그 원고를 읽고, 이 글에 딱 맞는 일러스트나 사진을 인공지능(Midjourney, DALL-E)으로 생성하기 위한 '완벽한 영어 프롬프트' 1개와, 무료 이미지 사이트에서 검색하기 좋은 '핵심 키워드' 3개를 제안해주세요.\n\n[출력 형식]\n🎨 AI 생성 프롬프트: (영어 프롬프트)\n🔍 추천 검색 키워드: (한국어/영어 키워드 3개)\n\n[원고]\n${draft}`;
+
+                // 두 개의 API 요청을 동시에 보냅니다! (속도 향상)
+                const [result, imageResult] = await Promise.all([
+                    callGemini(textPrompt),
+                    callGemini(imagePrompt)
+                ]);
+                
+                // Show in UI
+                elements.finalKoreanOutput.value = draft;
+                elements.resultOutput.value = result;
+                elements.imagePromptOutput.value = imageResult;
+                
+                // Save History
+                saveHistoryItem(elements.sourceInput.value.trim(), draft, result, imageResult);
+
+                elements.steps[1].classList.remove('active');
+                elements.steps[2].classList.add('active');
+            } catch (err) {
+                if(err.message !== 'API Key Missing') alert('오류 발생: ' + err.message);
+            } finally {
+                elements.translateBtn.style.display = 'block';
+                elements.loaders[1].style.display = 'none';
+            }
+        };
+
+        // Copy functionality
+        document.getElementById('copyBtn').onclick = () => {
+            elements.resultOutput.select();
+            document.execCommand('copy');
+            alert('샤오홍슈 중국어 버전이 복사되었습니다! ✨');
+        };
+
+        // Reset App
+        document.getElementById('resetBtn').onclick = () => {
+            elements.sourceInput.value = '';
+            elements.draftInput.value = '';
+            elements.steps[2].classList.remove('active');
+            elements.steps[0].classList.add('active');
+        };
+
+        // History Management
+        function saveHistoryItem(source, korean, chinese, imagePrompt) {
+            const newItem = {
+                id: Date.now(),
+                date: new Date().toLocaleString('ko-KR'),
+                source: source,
+                korean: korean,
+                chinese: chinese,
+                imagePrompt: imagePrompt
+            };
+            state.history.unshift(newItem); // Add to beginning
+            if (state.history.length > 20) state.history.pop(); // Max 20 items
+            localStorage.setItem('rednoteHistory', JSON.stringify(state.history));
+        }
+
+        function renderHistory() {
+            if (state.history.length === 0) {
+                elements.historyListContainer.innerHTML = '<p style="text-align:center; color:#999; margin-top: 20px;">저장된 기록이 없습니다.</p>';
+                return;
+            }
+            
+            elements.historyListContainer.innerHTML = state.history.map(item => `
+                <div class="history-item" data-id="${item.id}">
+                    <div class="history-date">${item.date}</div>
+                    <div class="history-preview">${item.korean.substring(0, 40)}...</div>
+                </div>
+            `).join('');
+
+            // Add click events to items
+            document.querySelectorAll('.history-item').forEach(el => {
+                el.onclick = () => {
+                    const id = parseInt(el.getAttribute('data-id'));
+                    const item = state.history.find(h => h.id === id);
+                    if(item) {
+                        // Load into Step 3 view
+                        elements.sourceInput.value = item.source;
+                        elements.draftInput.value = item.korean;
+                        elements.finalKoreanOutput.value = item.korean;
+                        elements.resultOutput.value = item.chinese;
+                        elements.imagePromptOutput.value = item.imagePrompt || "이전 기록에는 프롬프트가 없습니다.";
+                        
+                        // Close modal and show Step 3
+                        elements.historyModal.classList.remove('active');
+                        elements.steps.forEach(s => s.classList.remove('active'));
+                        elements.steps[2].classList.add('active');
+                    }
+                };
+            });
+        }
+
+        elements.historyBtn.onclick = () => {
+            renderHistory();
+            elements.historyModal.classList.add('active');
+        };
+
+        elements.closeHistoryBtn.onclick = () => {
+            elements.historyModal.classList.remove('active');
+        };
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker 등록 성공:', reg.scope))
+                    .catch(err => console.log('Service Worker 등록 실패:', err));
+            });
+        }
+    </script>
+</body>
+</html>

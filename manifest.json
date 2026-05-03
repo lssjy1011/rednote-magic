@@ -1,0 +1,15 @@
+{
+  "name": "레드노트 매직",
+  "short_name": "레드노트",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff2442",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/8013/8013444.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
